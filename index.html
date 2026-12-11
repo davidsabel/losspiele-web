@@ -11,8 +11,13 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:
 .karte img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
 .karte span{display:block;padding:10px 12px;font-weight:600}
 footer{padding:0 24px 30px;color:#9a94d8;font-size:.9rem}
+#los{float:right;font-size:1.3rem;font-weight:700;padding:12px 26px;border:0;border-radius:40px;cursor:pointer;
+     background:linear-gradient(135deg,#ffcc00,#ff8833);color:#2b1d00;box-shadow:0 4px 14px #0008}
+#los:disabled{opacity:.6;cursor:default}
+.karte.an{outline:5px solid #ffcc00;transform:scale(1.05);box-shadow:0 0 30px #ffcc00aa}
+.karte.gewinn{outline:6px solid #33ff66;transform:scale(1.1);box-shadow:0 0 50px #33ff66}
 </style></head><body>
-<header><h1>Losspiele</h1><p>Wer ist dran? Spiel anklicken, Anzahl oder Namen eingeben, „Ziehen“ drücken.
+<header><h1>Losspiele</h1><button id="los">🎲 Spiel auslosen</button><p>Wer ist dran? Spiel anklicken, Anzahl oder Namen eingeben, „Ziehen“ drücken.
 Beim ersten Öffnen lädt der Browser ein paar Sekunden.</p></header>
 <main>
 <a class="karte" href="kueken/"><img src="kueken/vorschau.jpg" alt="" loading="lazy"><span>Küken-Schlüpfen</span></a>
@@ -29,4 +34,25 @@ Beim ersten Öffnen lädt der Browser ein paar Sekunden.</p></header>
 </main>
 <footer>11 Spiele · Code: MIT-Lizenz, © 2026 David Sabel · Bilder und Musik KI-generiert ·
 Schrift Fredoka One (SIL OFL)</footer>
+<script>
+// Meta-Losen: Markierung springt immer langsamer über die Spiele, bleibt stehen, dann geht's los
+const knopf = document.getElementById('los'), karten = [...document.querySelectorAll('.karte')];
+knopf.onclick = () => {
+  if (!karten.length) return;
+  knopf.disabled = true;
+  const ziel = Math.floor(Math.random() * karten.length);
+  const schritte = karten.length * 2 + ziel + Math.floor(Math.random() * 3);
+  let i = Math.floor(Math.random() * karten.length), n = 0;
+  const weiter = () => {
+    karten.forEach(k => k.classList.remove('an'));
+    i = (i + 1) % karten.length;
+    karten[i].classList.add('an');
+    karten[i].scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    n++;
+    if (n < schritte) setTimeout(weiter, 40 + 260 * Math.pow(n / schritte, 3));
+    else { karten[i].classList.replace('an', 'gewinn'); setTimeout(() => location.href = karten[i].href, 1500); }
+  };
+  weiter();
+};
+</script>
 </body></html>
